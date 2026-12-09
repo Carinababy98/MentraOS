@@ -8,6 +8,7 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -15,10 +16,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Install Dependencies & Prebuild Android
+      - name: Install Dependencies with Bun & Prebuild
         run: |
-          npm install --legacy-peer-deps || bun install || yarn install
-          npx expo prebuild --platform android --no-install || true
+          bun install
+          bunx expo prebuild --platform android --no-install || true
       - name: Force 32-bit ABI (armeabi-v7a) & Build APK
         run: |
           if [ -f "android/gradle.properties" ]; then
