@@ -1,0 +1,33 @@
+name: Build MentraOS 32-bit for Watch 6
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install Dependencies & Prebuild Android
+        run: |
+          npm install --legacy-peer-deps || bun install || yarn install
+          npx expo prebuild --platform android --no-install || true
+      - name: Force 32-bit ABI (armeabi-v7a) & Build APK
+        run: |
+          if [ -f "android/gradle.properties" ]; then
+            sed -i 's/reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a/g' android/gradle.properties
+          fi
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mentraos-watch6-32bit
+          path: mobile/android/app/build/outputs/apk/release/*.apk
