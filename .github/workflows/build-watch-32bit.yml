@@ -16,15 +16,15 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Install Dependencies with Bun & Prebuild
+      - name: Install Dependencies & Prebuild Android
+        env:
+          CI: "1"
         run: |
           bun install
-          bunx expo prebuild --platform android --no-install || true
+          bunx expo prebuild --platform android --no-install
       - name: Force 32-bit ABI (armeabi-v7a) & Build APK
         run: |
-          if [ -f "android/gradle.properties" ]; then
-            sed -i 's/reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a/g' android/gradle.properties
-          fi
+          sed -i 's/reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a/g' android/gradle.properties
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
